@@ -1,0 +1,45 @@
+# CONA://executor.native.v1/ASI — Native Bindings Artifact Seal Information
+
+## Artifact Identity
+
+| Field    | Value |
+|----------|-------|
+| Name     | `hace-sdk-executor-native` (parent) + 4 sub-crates |
+| Cipher   | `CONA://executor.native.v1` |
+| Version  | `1.0.0` |
+| Layer    | Native Language Bindings (C-ABI + PyO3 + cgo + FFI) |
+| Type     | SDK Rust workspace |
+
+## SEAL — Seal Information
+
+- Seal Type: `PARTIAL` (C-ABI/Python/Dart complete, Go partial)
+- Canonical Basis: `cep.h` (C-ABI) + PyO3/Dart/Go CEP SDKs
+- Validation: Rust build + Python import + Dart build + Go build
+- Build: `cargo build -p hace-sdk-executor-native`
+
+## FEH — Functional Engine Hash
+```
+FEH = BLAKE3("executor.native.v1" || cep_h || pyo3_bindings || dart_sdk || go_cep || cgo_bridge)
+```
+
+## ALR — Artifact Lifecycle Record
+
+| Event          | Timestamp | Agent | Status |
+|----------------|-----------|-------|--------|
+| Survey complete | 2026-08-15 | Finaliser | Done |
+| C-ABI complete  | 2026-08-15 | Finaliser | cep.h canonical |
+| PyO3 complete   | 2026-08-15 | Finaliser | Python bindings |
+| Dart complete   | 2026-08-15 | Finaliser | Dart SDK |
+| Go cep.go       | 2026-08-15 | Finaliser | Go CEP SDK |
+| Rust shim stub  | 2026-08-15 | Finaliser | Workspace member only |
+| Seal issued     | 2026-08-15 | Finaliser | Partial |
+
+## CRI Compliance
+- CRI v1.0: C-ABI `cep.h` canonical (universal ExecuteParticle contract)
+- CRI v1.0: PyO3 bindings (full CEP type exposure to CPython)
+- CRI v1.0: Dart SDK (full CEP type system in Dart)
+- CRI v1.0: Go cep.go (full CEP SDK + CaporRouter)
+- CRI v1.0: Runtime-agnostic ExecuteParticle vtable
+
+## Note
+Go Rust shim is workspace-membership stub. Real Go implementation in cep.go.

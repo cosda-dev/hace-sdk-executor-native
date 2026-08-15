@@ -1,0 +1,52 @@
+[package]
+name = "hace-sdk-executor-native"
+version = "1.0.0"
+edition = "2021"
+description = "Native Language Bindings for CEP SDK — Python, Go, Dart, CEP"
+authors = ["HACE Era 5 / CSA + CTO"]
+license = "MIT"
+publish = false
+repository = "https://github.com/cosda-dev/hace"
+
+[lib]
+name = "hace_sdk_executor_native"
+path = "cep-bindings/src/lib.rs"
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+[dependencies]
+hace-sdk-executor-cep = { path = "../executor-cep", features = ["std"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "1.0"
+pyo3 = { version = "0.21", optional = true }
+
+[features]
+## CANON: CONA = Fractal Executor — FES Layers (conda-actor-executor.ail#L5927-5947)
+## All executor-* crates MUST expose unified FES features for CRI cross-runtime compliance.
+default = ["std", "ipoc", "capor", "racor", "fan", "race"]
+
+## Base layer
+std = []
+
+## FES layers — propagated to executor-cep
+## IPO — Input → Process → Output (mandatory control-flow contract)
+ipoc = ["hace-sdk-executor-cep/ipoc"]
+## CAPOR — Capacity Operation Router (WHAT: FAN → Particle)
+capor = ["hace-sdk-executor-cep/capor"]
+## RACOR — RAC Operation Router (HOW/WHERE: RAC URI → Route)
+racor = ["hace-sdk-executor-cep/racor"]
+## FAN — FEATURES/FAN capability execution
+fan = ["hace-sdk-executor-cep/fan"]
+## RACE — Dual role: Racer (server/sender/caller) + Racee (client/receiver/callee)
+race = ["hace-sdk-executor-cep/race"]
+## Full FES stack
+full = ["hace-sdk-executor-cep/full", "ipoc", "capor", "racor", "fan", "race"]
+python = ["pyo3"]
+go = []
+dart = []
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+codegen-units = 1

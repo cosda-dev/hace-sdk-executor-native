@@ -1,0 +1,69 @@
+# CONA://executor.native.v1 — Native Bindings Umbrella (Concept)
+
+## Role
+
+Executor Native = **Native language bindings** — provides CEP CRI unified-FES contract across Python (PyO3), Go (cgo), Dart (FFI), and universal C-ABI.
+
+## Structure
+
+```text
+executor-native/
+├── Cargo.toml                    # Parent crate aggregating 4 bindings + C-ABI
+├── cep-bindings/                 # C-ABI bindings (hace-cep-bindings)
+│   ├── Cargo.toml                # crate-type=["staticlib","cdylib","rlib"]
+│   ├── src/lib.rs                # C-ABI shims + version functions
+│   └── cep.h                     # Canonical C-ABI header
+├── python/                       # Python bindings (PyO3)
+│   ├── Cargo.toml                # hace-executor-cep-python (cdylib)
+│   └── src/lib.rs                # Large PyO3 module exposing CEP types
+├── go/                           # Go bindings (cgo)
+│   ├── Cargo.toml                # hace-sdk-executor-go (cdylib+rlib)
+│   ├── go.mod                    # hace_executor_cep_go
+│   └── cep.go                    # Full Go CEP SDK + CaporRouter
+└── dart/                         # Dart bindings (FFI)
+    ├── Cargo.toml                # hace-sdk-executor-dart (cdylib+rlib)
+    ├── pubspec.yaml              # Dart package
+    └── lib/cep.dart              # Full Dart CEP SDK
+```
+
+## Parent Cargo.toml
+- Crate: `hace-sdk-executor-native`
+- Crate types: `rlib`, `cdylib`, `staticlib`
+- Lib path: `cep-bindings/src/lib.rs`
+- Deps: `hace-sdk-executor-cep` (std+ffi), `serde`, optional `pyo3`
+- Features: unified FES set + `python=["pyo3"]`, `go=[]`, `dart=[]`
+
+## cep-bindings / cep.h — Canonical C-ABI Contract
+- **Types**: `hace_cep_hash32_t`, exec context/input/output/sepi-proof
+- **ExecuteParticle vtable** — Runtime ONLY knows ExecuteParticle
+- **Adapter vtables** — FDI/FFI/FPI/WASM/DYLIB/STATICLIB/AME/Py/Go
+- **Adapter configs**: FDI/FFI/FPI/WASM/DYLIB/STATICLIB/AME/Py/Go
+- **CepRegistry**: create/get_by_id/get_by_rns/get_by_adapter_type/list/unregister/len
+- **CepManifest**: set desc/author/tag/capability/adapter/plugin/fixer/requirements, JSON ser/deser
+- **CepBundle**
+- **Plugin vtable**: metric/tracing/auth/cache plugin creators
+- **Fixer vtable**: compat/migration/shim fixers
+- **Version info**
+
+## python/ — PyO3 Bindings (Complete)
+- Exposes full CEP type system to CPython
+- Types: PyExecContext, PyExecInput, PyExecOutput, PySepiProof, PyParticleClass, PyNativeParticleType, PyArtifactParticleType, PyNep, PyParticle, PyAdapterType, Py*Adapter, PyCepRegistry, PyCepManifest, PyCepManifestBuilder, PyCepBundle, PyAdapterConfig, PyPluginConfig, PyFixerConfig, PyExecutionRequirements, PyFanId, PyFanCapability, PyFanRegistry, PyExecutionContext, PyParticleCapability, PyCapabilityProfile, PyCaporDecision, PyCaporRouter, PyResolutionReason, PyParticleRuntime, PySecurityProfile, PySecurityLevel, PyFesFeatures, IpoFeature trait
+
+## dart/ — Dart SDK (Complete)
+- Full Dart CEP SDK: kCriVersion, FesFeatures, IpoFeature<TInput,TOutput> abstract class
+- Hash32/ExecContext/ExecInput/ExecOutput/SepiProof/ExecuteError
+- ExecuteParticle abstract, ParticleClass enum, NativeParticleType/ArtifactParticleType enums
+- Nep/Particle, AdapterType enum + all 9 adapters (non-native throw "not fully implemented")
+- ParticleMetadata, CepRegistry (Dart map-based), CepManifest + JSON ser/deser, CepBundle
+- ExampleParticle, exampleUsage()
+
+## go/ — Go (cep.go is real impl, Rust lib.rs is stub)
+- Rust: `hace-sdk-executor-go` cdylib+rlib, dep on `executor-cep` (std+ffi)
+- Go: `hace_executor_cep_go` module, `cep.go` = **full Go CEP SDK + CaporRouter**
+
+## Status
+- **cep-bindings**: C-ABI header `cep.h` complete; Rust shim partial (types+version only)
+- **python/**: PyO3 bindings complete
+- **dart/**: Dart SDK complete
+- **go/**: Rust shim stub; Go cep.go complete
+- **Parent crate**: Complete with all sub-crates

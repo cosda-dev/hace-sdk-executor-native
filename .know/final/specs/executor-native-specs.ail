@@ -1,0 +1,51 @@
+# CONA://executor.native.v1/specs — Native Bindings Technical Specification
+
+## Parent Crate
+```toml
+[package]
+name = "hace-sdk-executor-native"
+version = "1.0.0"
+crate-type = ["rlib", "cdylib", "staticlib"]
+lib.path = "cep-bindings/src/lib.rs"
+
+[dependencies]
+hace-sdk-executor-cep = { path = "../executor-cep", features = ["std"] }
+pyo3 = { version = "0.21", optional = true }
+
+[features]
+default = ["std", "ipoc", "capor", "racor", "fan", "race"]
+std = ["hace-sdk-executor-cep/std"]
+ipoc = ["hace-sdk-executor-cep/ipoc"]
+capor = ["hace-sdk-executor-cep/capor"]
+racor = ["hace-sdk-executor-cep/racor"]
+fan = ["hace-sdk-executor-cep/fan"]
+race = ["hace-sdk-executor-cep/race"]
+python = ["pyo3"]
+go = []
+dart = []
+```
+
+## Sub-crates
+
+### cep-bindings (C-ABI) — `hace-cep-bindings`
+```toml
+crate-type = ["staticlib", "cdylib", "rlib"]
+features: default = ["std", "ipoc", "capor", "racor", "fan", "race"]
+```
+**cep.h** — Canonical C-ABI: ExecuteParticle vtable, Adapter vtables, CepRegistry, CepManifest, Plugin/Fixer vtables
+
+### python/ (PyO3) — `hace-executor-cep-python`
+```toml
+crate-type = ["cdylib"]
+```
+Complete PyO3 module: PyExecContext, PyExecInput, PyExecOutput, PySepiProof, PyParticleClass, PyNativeParticleType, PyArtifactParticleType, PyNep, PyParticle, PyAdapterType, Py*Adapter, PyCepRegistry, PyCepManifest, PyCepManifestBuilder, PyCepBundle, PyAdapterConfig, PyPluginConfig, PyFixerConfig, PyExecutionRequirements, PyFanId, PyFanCapability, PyFanRegistry, PyExecutionContext, PyParticleCapability, PyCapabilityProfile, PyCaporDecision, PyCaporRouter, PyResolutionReason, PyParticleRuntime, PySecurityProfile, PySecurityLevel, PyFesFeatures, IpoFeature trait
+
+### dart/ — `hace-sdk-executor-dart`
+```toml
+crate-type = ["cdylib", "rlib"]
+```
+Dart: kCriVersion, FesFeatures, IpoFeature abstract, Hash32/ExecContext/ExecInput/ExecOutput/SepiProof/ExecuteError, ExecuteParticle abstract, ParticleClass enum, NativeParticleType/ArtifactParticleType enums, Nep/Particle, AdapterType + 9 adapters, ParticleMetadata, CepRegistry, CepManifest+JSON, CepBundle, ExampleParticle
+
+### go/ — `hace-sdk-executor-go` + `hace_executor_cep_go`
+- Rust: cdylib+rlib, stub
+- Go: cep.go = full CEP SDK + CaporRouter

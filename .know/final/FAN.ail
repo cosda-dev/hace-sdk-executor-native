@@ -1,0 +1,34 @@
+# CONA://executor.native.v1/FAN — Native Bindings Artifact Name
+
+## Artifact
+- Name: `hace-sdk-executor-native` (parent) + 4 sub-crates
+- Cipher: `CONA://executor.native.v1`
+- Description: Native Language Bindings — CEP CRI unified-FES contract
+- Authors: HACE Era 5 / CSA + CTO
+- License: MIT
+- Version: 1.0.0
+
+## FAN Schema
+```text
+hace-sdk-executor-native
+├── name           := "hace-sdk-executor-native"
+├── cipher         := "CONA://executor.native.v1"
+├── subcrates      := ["cep-bindings", "python", "go", "dart"]
+├── cep-bindings   := "hace-cep-bindings" (C-ABI, staticlib/cdylib/rlib)
+├── python         := "hace-executor-cep-python" (PyO3, cdylib) — COMPLETE
+├── go             := "hace-sdk-executor-go" (Rust shim) + "hace_executor_cep_go" (Go cep.go) — Go COMPLETE
+├── dart           := "hace-sdk-executor-dart" (Dart SDK, cdylib/rlib) — COMPLETE
+└── cep_h          := "cep.h" (Canonical C-ABI) — COMPLETE
+```
+
+## Dependencies
+- `hace-sdk-executor-cep` (std+ffi)
+- `pyo3 0.21` (optional)
+- `cc` (build-dep for cep-bindings)
+
+## Status
+- **cep.h**: Canonical C-ABI complete
+- **Python**: PyO3 bindings complete
+- **Dart**: Dart SDK complete
+- **Go**: Rust shim stub; Go cep.go complete
+- **Parent**: Complete workspace aggregation

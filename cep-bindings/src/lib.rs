@@ -7,7 +7,7 @@
 #![allow(non_snake_case)]
 
 use std::ffi::{CStr, CString};
-use std::os::raw::{c_char, c_int, c_uint, c_uint8, c_void};
+use std::os::raw::{c_char, c_int, c_uint, c_void};
 
 extern crate hace_sdk_executor_cep;
 
@@ -40,11 +40,12 @@ pub extern "C" fn hace_cep_abi_version() -> c_uint {
 #[no_mangle]
 pub unsafe extern "C" fn hace_cep_free_output(output: *mut hace_cep_exec_output_t) {
     if !output.is_null() {
-        let _ = std::slice::from_raw_parts_mut((*output).data, (*output).data_len as usize);
-        std::alloc::dealloc(
-            (*output).data as *mut std::alloc::Layout::from_size_align((*output).data_len as usize, 1).unwrap().pad(),
-            std::alloc::Layout::from_size_align((*output).data_len as usize, 1).unwrap()
-        );
+        let data = (*output).data;
+        let data_len = (*output).data_len as usize;
+        if !data.is_null() && data_len > 0 {
+            let layout = std::alloc::Layout::from_size_align(data_len, 1).unwrap();
+            std::alloc::dealloc(data, layout);
+        }
         (*output).data = std::ptr::null_mut();
         (*output).data_len = 0;
     }
